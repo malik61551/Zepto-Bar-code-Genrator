@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 60" width="200" height="60">
+  <defs>
+    <linearGradient id="logoGlow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6366f1" />
+      <stop offset="100%" stop-color="#818cf8" />
+    </linearGradient>
+  </defs>
+  <rect width="200" height="60" rx="8" fill="none" />
+  <circle cx="35" cy="30" r="18" fill="url(#logoGlow)" />
+  <path d="M28 22 L42 30 L28 38 Z" fill="#ffffff" />
+  <text x="65" y="38" font-family="'Outfit', sans-serif" font-weight="800" font-size="20" fill="#6366f1" letter-spacing="1">ACME</text>
+  <text x="130" y="38" font-family="'Inter', sans-serif" font-weight="400" font-size="12" fill="#94a3b8" letter-spacing="0.5">CORP</text>
+</svg>
