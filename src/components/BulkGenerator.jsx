@@ -34,8 +34,8 @@ export default function BulkGenerator({ config, logo, isAdmin }) {
   const handleDownloadTemplate = () => {
     const worksheet = XLSX.utils.aoa_to_sheet([REQUIRED_HEADERS]);
     const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "Bulk Template");
-    XLSX.writeFile(workbook, "bulk_barcode_template.xlsx");
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Flipkart Template");
+    XLSX.writeFile(workbook, "flipkart_barcode_template.xlsx");
   };
 
   // 2. Upload and Parse Excel File
@@ -98,10 +98,20 @@ export default function BulkGenerator({ config, logo, isAdmin }) {
           return;
         }
 
+        const normalizeHeader = (str) => {
+          return String(str || "")
+            .trim()
+            .toLowerCase()
+            .replace(/\s+/g, ' ');
+        };
+
         // Validate Headers
-        const fileHeaders = rawRows[0].map(h => String(h || "").trim());
-        const missingHeaders = REQUIRED_HEADERS.filter(h => !fileHeaders.includes(h));
-        const extraHeaders = fileHeaders.filter(h => h && !REQUIRED_HEADERS.includes(h));
+        const fileHeaders = rawRows[0].map(h => String(h || ""));
+        const normalizedFileHeaders = fileHeaders.map(normalizeHeader);
+
+        const missingHeaders = REQUIRED_HEADERS.filter(h => {
+          return !normalizedFileHeaders.includes(normalizeHeader(h));
+        });
 
         if (missingHeaders.length > 0) {
           setErrors([`Missing required columns: ${missingHeaders.join(", ")}`]);
@@ -109,31 +119,33 @@ export default function BulkGenerator({ config, logo, isAdmin }) {
           return;
         }
 
-        // Column names match exactly check
-        const hasHeaderMismatch = REQUIRED_HEADERS.some((h, idx) => fileHeaders[idx] !== h);
-        if (hasHeaderMismatch) {
-          setErrors(["Columns do not match the template order and spelling exactly. Please make sure the column names match exactly."]);
-          setLoading(false);
-          return;
-        }
+        // Map header name to index in the uploaded file
+        const headerIndexes = {};
+        REQUIRED_HEADERS.forEach(h => {
+          headerIndexes[h] = normalizedFileHeaders.indexOf(normalizeHeader(h));
+        });
 
         // Parse rows
         const parsedRows = [];
         const fileErrors = [];
         const fileWarnings = [];
+        let dataRowsCount = 0;
 
         for (let i = 1; i < rawRows.length; i++) {
           const row = rawRows[i];
           const rowNum = i + 1;
 
           // Check if row is completely blank
-          const isBlankRow = row.every(val => String(val || "").trim() === "");
+          const isBlankRow = !row || row.length === 0 || row.every(val => String(val || "").trim() === "");
           if (isBlankRow) continue;
 
-          // Map values based on index
+          dataRowsCount++;
+
+          // Map values based on headerIndexes
           const mappedRow = {};
-          REQUIRED_HEADERS.forEach((header, idx) => {
-            mappedRow[header] = String(row[idx] || "").trim();
+          REQUIRED_HEADERS.forEach((header) => {
+            const idx = headerIndexes[header];
+            mappedRow[header] = idx !== -1 && row[idx] !== undefined ? String(row[idx]).trim() : "";
           });
 
           const po = mappedRow["PO Number"];
@@ -146,26 +158,9 @@ export default function BulkGenerator({ config, logo, isAdmin }) {
           const stickersStr = mappedRow["Number of Stickers"];
 
           // Validation rules:
-          // 1. PO Number must exist
-          if (!po) {
-            fileErrors.push(`Row ${rowNum}: PO Number is required.`);
-          }
-
-          // 2. Quantity must be numeric
-          const qty = parseInt(quantityStr, 10);
-          if (!quantityStr || isNaN(qty) || qty < 0) {
-            fileErrors.push(`Row ${rowNum}: Quantity "${quantityStr}" is invalid (must be a numeric value).`);
-          }
-
-          // 3. Number of Stickers must be numeric
-          const stickers = parseInt(stickersStr, 10);
-          if (!stickersStr || isNaN(stickers) || stickers <= 0) {
-            fileErrors.push(`Row ${rowNum}: Number of Stickers "${stickersStr}" is invalid (must be a positive numeric value).`);
-          }
-
-          // 4. EAN Code check
+          // 1. EAN Code must exist
           if (!ean) {
-            fileErrors.push(`Row ${rowNum}: EAN Code is required.`);
+            fileErrors.push(`Row ${rowNum}: EAN Code is empty.`);
           } else {
             const cleanBarcode = ean.replace(/\s+/g, '');
             const autocompleted = autocompleteEAN(cleanBarcode);
@@ -187,18 +182,47 @@ export default function BulkGenerator({ config, logo, isAdmin }) {
             }
           }
 
+          // 2. Quantity validation
+          if (!quantityStr) {
+            fileErrors.push(`Row ${rowNum}: Quantity is empty.`);
+          } else {
+            const qty = parseInt(quantityStr, 10);
+            if (isNaN(qty) || qty < 0) {
+              fileErrors.push(`Row ${rowNum}: Quantity "${quantityStr}" is invalid (must be a numeric value).`);
+            }
+          }
+
+          // 3. Number of Stickers validation
+          if (!stickersStr) {
+            fileErrors.push(`Row ${rowNum}: Number of Stickers is empty.`);
+          } else {
+            const stickers = parseInt(stickersStr, 10);
+            if (isNaN(stickers) || stickers <= 0) {
+              fileErrors.push(`Row ${rowNum}: Number of Stickers "${stickersStr}" is invalid (must be a positive numeric value).`);
+            }
+          }
+
+          const qtyVal = parseInt(quantityStr, 10) || 0;
+          const stickersVal = parseInt(stickersStr, 10) || 0;
+
           parsedRows.push({
-            id: `bulk-${po}-${rowNum}-${Math.random().toString(36).substr(2, 5)}`,
-            poNumber: po,
+            id: `bulk-${po || 'N/A'}-${rowNum}-${Math.random().toString(36).substr(2, 5)}`,
+            poNumber: po || 'N/A',
             consignmentNumber: consignment,
             invoiceNumber: invoice,
             sku: sku,
             fsnNumber: fsn,
             eanBarcode: mappedRow["EAN Code"] || ean,
-            quantity: qty || 0,
-            boxQuantity: stickers || 0, // Maps to quantity field in preview loop
+            quantity: qtyVal,
+            boxQuantity: stickersVal, // Maps to quantity field in preview loop
             isBulk: true
           });
+        }
+
+        if (dataRowsCount === 0) {
+          setErrors(["The sheet contains no data rows (Empty upload)."]);
+          setLoading(false);
+          return;
         }
 
         if (fileErrors.length > 0) {
@@ -215,6 +239,7 @@ export default function BulkGenerator({ config, logo, isAdmin }) {
     };
     reader.readAsArrayBuffer(file);
   };
+
 
   const handleReset = () => {
     setFileData([]);
@@ -289,7 +314,7 @@ export default function BulkGenerator({ config, logo, isAdmin }) {
             ) : (
               <>
                 <p style={{ fontWeight: '500' }}>
-                  {fileName ? `Active File: ${fileName}` : 'Drag & Drop your Bulk Excel Template here'}
+                  {fileName ? `Active File: ${fileName}` : 'Drag & Drop your Flipkart Excel Template here'}
                 </p>
                 <span className="upload-hint">or click to browse from your device</span>
               </>

@@ -304,7 +304,7 @@ export default function App() {
               onClick={() => setActiveTab('bulk-generator')}
             >
               <FileSpreadsheet size={18} />
-              <span>Bulk Barcode Generator</span>
+              <span>Flipkart Barcode Generator</span>
             </li>
 
             <li 
@@ -373,7 +373,7 @@ export default function App() {
             <h1>
               {activeTab === 'dashboard' && 'Operations Dashboard'}
               {activeTab === 'generator' && 'Sticker Sheet Generator'}
-              {activeTab === 'bulk-generator' && 'Bulk Barcode Generator'}
+              {activeTab === 'bulk-generator' && 'Flipkart Barcode Generator'}
               {activeTab === 'templates' && 'Sticker Sheet Configurator'}
               {activeTab === 'history' && 'Job Upload Archives'}
             </h1>
