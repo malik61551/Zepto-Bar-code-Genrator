@@ -149,34 +149,26 @@ export default function StickerCard({
       {/* Product Name or Bulk Metadata */}
       {isBulk ? (
         <div style={{
-          fontSize: '11px',
-          lineHeight: '1.4',
+          fontSize: '9px',
+          lineHeight: '1.25',
           color: '#000',
-          margin: '4px 0',
+          margin: '2px 0',
           display: 'flex',
           flexDirection: 'column',
-          gap: '2px',
+          gap: '1px',
           borderTop: '1px solid #eee',
           borderBottom: '1px solid #eee',
-          padding: '4px 0',
-          fontFamily: 'var(--font-family)'
+          padding: '3px 0',
+          fontFamily: 'monospace',
+          textAlign: 'left'
         }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <span style={{ textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap', maxWidth: '48%' }}>
-              <strong>SKU:</strong> {sku || 'N/A'}
-            </span>
-            <span style={{ textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap', maxWidth: '48%' }}>
-              <strong>FSN:</strong> {fsnNumber || 'N/A'}
-            </span>
-          </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <span style={{ textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap', maxWidth: '48%' }}>
-              <strong>Inv:</strong> {invoiceNumber || 'N/A'}
-            </span>
-            <span style={{ textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap', maxWidth: '48%' }}>
-              <strong>Cons:</strong> {consignmentNumber || 'N/A'}
-            </span>
-          </div>
+          {poNumber && <div>PO Number          : {poNumber}</div>}
+          {consignmentNumber && <div>Consignment Number : {consignmentNumber}</div>}
+          {invoiceNumber && <div>Invoice Number     : {invoiceNumber}</div>}
+          {sku && <div>SKU                : {sku}</div>}
+          {fsnNumber && <div>FSN Number         : {fsnNumber}</div>}
+          {eanBarcode && <div>EAN Code           : {eanBarcode}</div>}
+          {quantity !== undefined && quantity !== "" && <div>Quantity           : {quantity}</div>}
         </div>
       ) : (
         <div className="sticker-product-name" title={productName}>
@@ -185,11 +177,13 @@ export default function StickerCard({
       )}
 
       {/* Bottom PO Line (Enlarged & Centered, Date removed) */}
-      <div className="sticker-footer" style={{ display: 'flex', justifyContent: 'center', width: '100%', borderTop: '1px solid #eee', paddingTop: '6px', marginTop: '4px' }}>
-        <span className="sticker-po-label" style={{ fontSize: '14px', fontWeight: '700', color: '#000', textAlign: 'center' }}>
-          PO: {poNumber || 'N/A'}
-        </span>
-      </div>
+      {!isBulk && (
+        <div className="sticker-footer" style={{ display: 'flex', justifyContent: 'center', width: '100%', borderTop: '1px solid #eee', paddingTop: '6px', marginTop: '4px' }}>
+          <span className="sticker-po-label" style={{ fontSize: '14px', fontWeight: '700', color: '#000', textAlign: 'center' }}>
+            PO: {poNumber || 'N/A'}
+          </span>
+        </div>
+      )}
     </div>
   );
 }

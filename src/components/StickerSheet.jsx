@@ -41,6 +41,12 @@ export default function StickerSheet({ stickers, config, logo }) {
               totalQuantity={sticker.totalQuantity}
               config={config}
               logo={logo}
+              isBulk={sticker.isBulk}
+              consignmentNumber={sticker.consignmentNumber}
+              invoiceNumber={sticker.invoiceNumber}
+              sku={sticker.sku}
+              fsnNumber={sticker.fsnNumber}
+              quantity={sticker.quantity}
             />
           );
         } else {
