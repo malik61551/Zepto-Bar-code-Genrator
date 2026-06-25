@@ -16,6 +16,7 @@ import FileUploader from './components/FileUploader';
 import TemplateConfig from './components/TemplateConfig';
 import PreviewArea from './components/PreviewArea';
 import HistoryPanel from './components/HistoryPanel';
+import BulkGenerator from './components/BulkGenerator';
 
 import { db } from './firebase';
 import { 
@@ -297,6 +298,14 @@ export default function App() {
               <Printer size={18} />
               <span>Sticker Generator</span>
             </li>
+            
+            <li 
+              className={`nav-item ${activeTab === 'bulk-generator' ? 'active' : ''}`}
+              onClick={() => setActiveTab('bulk-generator')}
+            >
+              <FileSpreadsheet size={18} />
+              <span>Bulk Barcode Generator</span>
+            </li>
 
             <li 
               className={`nav-item ${activeTab === 'templates' ? 'active' : ''}`}
@@ -364,12 +373,14 @@ export default function App() {
             <h1>
               {activeTab === 'dashboard' && 'Operations Dashboard'}
               {activeTab === 'generator' && 'Sticker Sheet Generator'}
+              {activeTab === 'bulk-generator' && 'Bulk Barcode Generator'}
               {activeTab === 'templates' && 'Sticker Sheet Configurator'}
               {activeTab === 'history' && 'Job Upload Archives'}
             </h1>
             <p>
               {activeTab === 'dashboard' && 'Overview of active PO items, templates, and recent print actions.'}
               {activeTab === 'generator' && 'Upload data, configure company logo, and preview A4 sticker sheets.'}
+              {activeTab === 'bulk-generator' && 'Download template, upload bulk sheet, preview, and print labels.'}
               {activeTab === 'templates' && 'Design custom sticker layouts, paddings, gaps, and barcode modes.'}
               {activeTab === 'history' && 'Access and reprint previous barcode print executions.'}
             </p>
@@ -407,6 +418,14 @@ export default function App() {
               />
             )}
           </div>
+        )}
+
+        {activeTab === 'bulk-generator' && (
+          <BulkGenerator 
+            config={config} 
+            logo={logo} 
+            isAdmin={isAdmin}
+          />
         )}
 
         {activeTab === 'templates' && (

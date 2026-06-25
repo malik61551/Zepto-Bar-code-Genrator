@@ -12,7 +12,13 @@ export default function StickerCard({
   serialIndex, 
   totalQuantity, 
   config, 
-  logo 
+  logo,
+  isBulk = false,
+  consignmentNumber = "",
+  invoiceNumber = "",
+  sku = "",
+  fsnNumber = "",
+  quantity = ""
 }) {
   const barcodeRef = useRef(null);
   const qrRef = useRef(null);
@@ -87,7 +93,7 @@ export default function StickerCard({
       {/* Top Badge Layer */}
       <div className="sticker-header">
         <span className="location-badge" style={{ backgroundColor: '#10b981', color: '#fff' }}>
-          {location || 'N/A'}
+          {isBulk ? `Qty: ${quantity}` : (location || 'N/A')}
         </span>
         <span className="serial-badge" style={{ backgroundColor: '#2563eb', color: '#fff' }}>
           ({serialIndex}/{totalQuantity})
@@ -140,10 +146,43 @@ export default function StickerCard({
         </div>
       )}
 
-      {/* Product Name */}
-      <div className="sticker-product-name" title={productName}>
-        {productName || 'No Product Name Specified'}
-      </div>
+      {/* Product Name or Bulk Metadata */}
+      {isBulk ? (
+        <div style={{
+          fontSize: '11px',
+          lineHeight: '1.4',
+          color: '#000',
+          margin: '4px 0',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '2px',
+          borderTop: '1px solid #eee',
+          borderBottom: '1px solid #eee',
+          padding: '4px 0',
+          fontFamily: 'var(--font-family)'
+        }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <span style={{ textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap', maxWidth: '48%' }}>
+              <strong>SKU:</strong> {sku || 'N/A'}
+            </span>
+            <span style={{ textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap', maxWidth: '48%' }}>
+              <strong>FSN:</strong> {fsnNumber || 'N/A'}
+            </span>
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <span style={{ textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap', maxWidth: '48%' }}>
+              <strong>Inv:</strong> {invoiceNumber || 'N/A'}
+            </span>
+            <span style={{ textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap', maxWidth: '48%' }}>
+              <strong>Cons:</strong> {consignmentNumber || 'N/A'}
+            </span>
+          </div>
+        </div>
+      ) : (
+        <div className="sticker-product-name" title={productName}>
+          {productName || 'No Product Name Specified'}
+        </div>
+      )}
 
       {/* Bottom PO Line (Enlarged & Centered, Date removed) */}
       <div className="sticker-footer" style={{ display: 'flex', justifyContent: 'center', width: '100%', borderTop: '1px solid #eee', paddingTop: '6px', marginTop: '4px' }}>
